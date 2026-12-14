@@ -1,0 +1,15 @@
+# PayoffPlan – Debt Payoff Calculator
+
+> Free, private, browser-based calculator that builds a month-by-month plan to pay off credit cards and loans. It compares the debt avalanche (highest APR first), debt snowball (smallest balance first) and minimum-payment-only approaches, and shows the debt-free date, total interest and payoff order. It also has a single credit card payoff calculator (months to pay off, or payment needed for a target date).
+
+## Tool
+- [Debt Payoff Calculator](https://payoffplan-debt-calculator.vercel.app/): multiple debts, snowball vs avalanche, extra payment, chart, schedule, CSV export
+- [Credit Card Payoff Calculator](https://payoffplan-debt-calculator.vercel.app/#calculator): balance + APR + payment -> months and interest
+
+## Key facts
+- Avalanche always costs the same or less interest than snowball; snowball clears individual debts sooner.
+- Months to pay off: n = -ln(1 - B*r/P) / ln(1 + r), r = APR/12/100.
+- Payment for n months: P = B*r / (1 - (1 + r)^-n).
+- Example: $5,000 at 22% APR paid at $200/month takes ~34 months and ~$1,750 interest.
+- Example: cards $2,500 @18.99% and $6,000 @26.99% plus $9,000 car loan @7.5% with $200 extra: avalanche $3,223 interest vs snowball $3,506 (both ~29 months).
+- All calculations run locally; no data is stored.
