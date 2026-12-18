@@ -363,7 +363,6 @@ function run(){
  $("schH").innerHTML="<tr><th>Month</th>"+debts.map(function(d){return"<th>"+esc(d.name)+" paid</th>"}).join("")+"<th>Total balance</th></tr>";
  $("schB").innerHTML=r.rows.map(function(w){return"<tr><td>"+w.m+" · "+addMonths(w.m)+"</td>"+w.pay.map(function(p){return"<td>"+fmt2(p)+"</td>"}).join("")+"<td>"+fmt2(w.bal.reduce(function(a,b){return a+b},0))+"</td></tr>"}).join("");
  draw(res);
- saveState(debts,extra,strat);
 }
 
 function draw(res){
@@ -381,15 +380,18 @@ function draw(res){
   for(var i=0;i<a.length&&i<=maxX;i++){var x=L+pw*i/maxX,y=T+ph*(1-a[i]/maxY);i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()});
 }
 
-function saveState(debts,extra,strat){
- try{var p=new URLSearchParams();p.set("d",debts.map(function(d){return[d.name.replace(/[|~]/g," "),d.bal,d.apr,d.min].join("~")}).join("|"));p.set("x",extra);p.set("s",strat);
- history.replaceState(null,"","#"+p.toString());}catch(e){}
+function shareUrl(){
+ var debts=readDebts(),extra=Math.max(0,parseFloat($("extra").value)||0),strat=document.querySelector('input[name=strat]:checked').value;
+ var p=new URLSearchParams();p.set("d",debts.map(function(d){return[d.name.replace(/[|~]/g," "),d.bal,d.apr,d.min].join("~")}).join("|"));p.set("x",extra);p.set("s",strat);
+ return location.origin+location.pathname+"#"+p.toString();
 }
 function loadState(){
  try{var h=location.hash.slice(1);if(!h||h.indexOf("d=")<0)return false;var p=new URLSearchParams(h);
   var d=p.get("d").split("|").map(function(s){var a=s.split("~");return[a[0],+a[1],+a[2],+a[3]]});
   d.forEach(addRow);$("extra").value=p.get("x")||0;
-  var s=document.querySelector('input[name=strat][value="'+p.get("s")+'"]');if(s)s.checked=true;return true;}catch(e){return false}
+  var s=document.querySelector('input[name=strat][value="'+p.get("s")+'"]');if(s)s.checked=true;
+  try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
+  return true;}catch(e){return false}
 }
 
 $("addDebt").onclick=function(){addRow()};
@@ -400,7 +402,7 @@ $("csv").onclick=function(){
  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"}));a.download="debt-payoff-schedule.csv";a.click();
 };
 $("share").onclick=function(){
- var u=location.href;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){$("shareMsg").textContent="Link copied."},function(){$("shareMsg").textContent=u});
+ var u=shareUrl();(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){$("shareMsg").textContent="Link copied."},function(){$("shareMsg").textContent=u});
 };
 window.addEventListener("resize",function(){if(last)run()});
 
